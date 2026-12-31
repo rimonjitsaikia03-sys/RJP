@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-script: 'Great Vibes', cursive;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: #020106;
+    color: #f7eef2;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+/* Glassmorphism utility — ultra-dark midnight obsidian */
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(10, 5, 20, 0.86) 0%,
+    rgba(6, 3, 12, 0.84) 60%,
+    rgba(14, 6, 20, 0.85) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(244, 180, 212, 0.11);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Rose-gold gradient text — understated warm champagne */
+.text-rosegold {
+  background: linear-gradient(135deg, #fbf3f5 0%, #f3b5cd 40%, #ecc79c 75%, #f9e2b3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 3D Card flip helpers */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Animations */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(105vh) translateX(0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-15vh) translateX(28px) rotate(320deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-12vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(108vh) translateX(-45px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 22px rgba(244, 114, 182, 0.35), 0 0 48px rgba(192, 132, 252, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 36px rgba(244, 114, 182, 0.6), 0 0 72px rgba(246, 211, 165, 0.35);
+  }
+}
+
+.animate-twinkle {
+  animation: twinkle ease-in-out infinite;
+}
+
+.animate-float-up {
+  animation: floatUp linear infinite;
+}
+
+.animate-petal-fall {
+  animation: petalFall linear infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 6s linear infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-float-up,
+  .animate-petal-fall,
+  .animate-spin-slow,
+  .animate-pulse-glow {
+    animation: none !important;
+  }
+}
