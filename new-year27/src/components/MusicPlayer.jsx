@@ -28,10 +28,47 @@ export function useRomanticAudio() {
   const [currentTrack, setCurrentTrack] = useState('main');
 
   const audioRef = useRef(null);
+  const tracksRef = useRef({ main: null, special: null });
   const fadeTimerRef = useRef(null);
   const trackRef = useRef('main');
   const isMutedRef = useRef(isMuted);
   isMutedRef.current = isMuted;
+
+  const getOrCreateTrackAudio = useCallback((track) => {
+    const existing = tracksRef.current[track];
+    if (existing) return existing;
+
+    const path = track === 'special' ? SPECIAL_AUDIO_PATH : MAIN_AUDIO_PATH;
+    const audio = new Audio(path);
+    audio.dataset.track = track;
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = 0.65;
+    tracksRef.current[track] = audio;
+    return audio;
+  }, []);
+
+  // Preload main track immediately on mount, then special track in the background
+  useEffect(() => {
+    const mainAudio = getOrCreateTrackAudio('main');
+    mainAudio.load();
+
+    let specialLoaded = false;
+    const preloadSpecial = () => {
+      if (specialLoaded) return;
+      specialLoaded = true;
+      const specialAudio = getOrCreateTrackAudio('special');
+      specialAudio.load();
+    };
+
+    mainAudio.addEventListener('canplaythrough', preloadSpecial, { once: true });
+    const fallbackTimer = setTimeout(preloadSpecial, 1500);
+
+    return () => {
+      mainAudio.removeEventListener('canplaythrough', preloadSpecial);
+      clearTimeout(fallbackTimer);
+    };
+  }, [getOrCreateTrackAudio]);
 
   const webAudioRef = useRef({
     ctx: null,
@@ -172,33 +209,31 @@ export function useRomanticAudio() {
   }, []);
 
   const playTrack = useCallback(async (track) => {
-    const path = track === 'special' ? SPECIAL_AUDIO_PATH : MAIN_AUDIO_PATH;
     trackRef.current = track;
     setCurrentTrack(track);
 
     // Stop the synthesized fallback before switching to a file.
     stopSynth();
+    if (fadeTimerRef.current) {
+      clearInterval(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
 
     try {
-      let audio = audioRef.current;
-      if (!audio || audio.dataset.track !== track) {
-        if (audio) {
-          audio.pause();
-          audio.src = '';
-        }
-        audio = new Audio(path);
-        audio.dataset.track = track;
-        audio.loop = true;
-        audio.preload = 'auto';
-        audio.volume = 0;
-        audioRef.current = audio;
+      const prevAudio = audioRef.current;
+      const audio = getOrCreateTrackAudio(track);
+
+      if (prevAudio && prevAudio !== audio) {
+        prevAudio.pause();
+        prevAudio.currentTime = 0;
       }
 
+      audioRef.current = audio;
       audio.muted = isMutedRef.current;
+      audio.volume = isMutedRef.current ? 0 : 0.65;
       await audio.play();
       setUsingCustomFile(true);
       setIsPlaying(true);
-      fadeHtmlAudio(audio, isMutedRef.current ? 0 : 0.65);
     } catch {
       // If the requested file is missing or cannot play, use the built-in piano.
       if (audioRef.current) {
@@ -208,7 +243,7 @@ export function useRomanticAudio() {
       await startSynth();
       setIsPlaying(true);
     }
-  }, [fadeHtmlAudio, startSynth, stopSynth]);
+  }, [getOrCreateTrackAudio, startSynth, stopSynth]);
 
   const startMusic = useCallback(async () => {
     if (isPlaying) return;
@@ -259,7 +294,9 @@ export function useRomanticAudio() {
     return () => {
       if (fadeTimerRef.current) clearInterval(fadeTimerRef.current);
       stopSynth();
-      if (audioRef.current) audioRef.current.pause();
+      Object.values(tracksRef.current).forEach((trackAudio) => {
+        if (trackAudio) trackAudio.pause();
+      });
       if (webAudioRef.current.ctx) {
         webAudioRef.current.ctx.close().catch(() => {});
       }
