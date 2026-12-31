@@ -3,8 +3,8 @@ import { Disc3, Music, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const SESSION_PREF_KEY = 'ny2027_music_pref';
-const MAIN_AUDIO_PATH = '/music/my.mp3';
-const SPECIAL_AUDIO_PATH = '/music/tiku.mp3';
+const MAIN_AUDIO_PATH = `${import.meta.env.BASE_URL}music/my.mp3`;
+const SPECIAL_AUDIO_PATH = `${import.meta.env.BASE_URL}music/tiku.mp3`;
 
 // Soft, dreamy romantic piano progression (Cmaj7 -> Am9 -> Fmaj7 -> G6)
 const PIANO_CHORDS = [
